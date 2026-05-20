@@ -1,0 +1,19 @@
+image: Visual Studio 2022
+
+platform:
+  - x64
+
+configuration:
+  - Release
+
+before_build:
+  - cmake -S . -B _build -G "Visual Studio 17 2022" -A x64 -DCMAKE_INSTALL_PREFIX=_install -DBUILD_TESTS=ON
+
+build_script:
+  - cmake --build _build --config Release
+  - cmake --build _build --config Release --target RUN_TESTS
+  - cmake --build _build --config Release --target install
+
+test_script:
+  - _build\hello_world_application\Release\hello_world.exe
+  - echo 1 -3 2 | _build\solver_application\Release\solver.exe

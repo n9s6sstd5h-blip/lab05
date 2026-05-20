@@ -1,0 +1,25 @@
+language: cpp
+dist: focal
+
+compiler:
+  - gcc
+  - clang
+
+addons:
+  apt:
+    packages:
+      - lcov
+
+script:
+  - cmake -S . -B _build -DCMAKE_INSTALL_PREFIX=_install -DBUILD_TESTS=ON -DENABLE_COVERAGE=ON
+  - cmake --build _build
+  - cmake --build _build --target test -- ARGS=--verbose
+  - cmake --build _build --target install
+  - ./_build/hello_world_application/hello_world
+  - printf "1 -3 2\n" | ./_build/solver_application/solver
+
+after_success:
+  - if [ "$CXX" = "g++" ]; then lcov --directory _build --capture --output-file coverage.info; fi
+  - if [ "$CXX" = "g++" ]; then lcov --remove coverage.info '/usr/*' '*/_deps/*' '*/tests/*' --output-file coverage.info; fi
+  - if [ "$CXX" = "g++" ]; then gem install coveralls-lcov; fi
+  - if [ "$CXX" = "g++" ]; then coveralls-lcov coverage.info; fi
